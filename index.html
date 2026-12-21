@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; worker-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#f3f2f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#17151f" media="(prefers-color-scheme: dark)">
+<title>Mon cycle</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <section id="hero" aria-live="polite">
+    <p class="label">Prochaines règles</p>
+    <h1 id="next"></h1>
+    <p id="window"></p>
+    <div id="strip" role="img"></div>
+    <div id="stripkey"><span id="keyL"></span><span id="keyR"></span></div>
+    <p id="status"></p>
+  </section>
+  <button id="quick" class="primary"></button>
+  <button id="add" class="secondary">Ajouter une autre date</button>
+
+  <section id="aheadBox"><h2>À venir</h2><ul id="ahead" class="rows"></ul></section>
+  <section id="statsBox"><h2>Mes moyennes</h2><dl id="stats"></dl></section>
+  <section id="histBox"><h2>Historique</h2><ul id="hist" class="rows"></ul></section>
+
+  <section id="data"><h2>Mes données</h2>
+    <p>Vos dates restent dans ce téléphone. Effacer les données de Chrome ou perdre le téléphone les supprime&nbsp;: gardez une sauvegarde.</p>
+    <button id="save" class="secondary">Enregistrer une sauvegarde</button>
+    <button id="load" class="secondary">Restaurer une sauvegarde</button>
+    <input id="file" type="file" accept=".json,application/json" hidden>
+    <button id="wipe" class="plain danger">Tout effacer</button>
+  </section>
+  <p class="note">Ces dates sont des estimations. Elles ne doivent pas servir de contraception, ni à prévoir une grossesse.</p>
+</main>
+
+<dialog id="dlg" aria-labelledby="dlgT">
+  <h2 id="dlgT"></h2>
+  <label for="s">Premier jour des règles</label><input id="s" type="date">
+  <label for="e">Dernier jour <small>(facultatif)</small></label><input id="e" type="date">
+  <p id="err" role="alert"></p>
+  <button id="ok" class="primary">Enregistrer</button>
+  <button id="cancel" class="secondary">Annuler</button>
+  <button id="del" class="plain danger">Supprimer ces règles</button>
+</dialog>
+<dialog id="ask" aria-labelledby="askT">
+  <h2 id="askT">Tout effacer&nbsp;?</h2>
+  <p>Toutes vos dates seront supprimées de ce téléphone. Sans sauvegarde, elles ne pourront pas être récupérées.</p>
+  <button id="askNo" class="primary">Garder mes dates</button>
+  <button id="askYes" class="plain danger">Tout effacer</button>
+</dialog>
+<div id="toast" role="status"><span id="toastT"></span><button id="undo">Annuler</button></div>
+<script src="app.js"></script>
+</body>
+</html>
