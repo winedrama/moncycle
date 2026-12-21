@@ -1,12 +1,16 @@
 'use strict';
 const $=id=>document.getElementById(id), KEY='mon-cycle-v1', DAY=864e5;
 // Mêmes réglages que le tableur
-const CFG={start:28,recent:6,min:18,max:45,sd:3,z:1.2815515655};
+const CFG={start:28,recent:6,min:18,max:45,sd:3,z:1.2815515655,
+  // Ovulation estimée 13 jours avant les règles suivantes : entre les 14 jours habituels et la
+  // moyenne observée de 12,4 jours (Bull et al., 2019). lutSd : écart supposé entre les femmes.
+  // Jours fertiles : les 5 jours avant l'ovulation et le jour même (Wilcox et al., 1995).
+  lut:13,lutSd:2,before:5};
 // Une date = nombre de jours depuis 1970 (insensible à l'heure d'été)
 const num=s=>Math.round(Date.parse(s+'T00:00:00Z')/DAY);
 const iso=n=>new Date(n*DAY).toISOString().slice(0,10);
 const today=()=>{const d=new Date();return Math.round(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/DAY)};
-const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*DAY));
+const fmt=(n,o)=>new Intl.DateTimeFormat('fr-FR',{timeZone:'UTC',...o}).format(new Date(n*DAY)).replace(/\b1 (?=\p{L})/u,'1er ');
 const long=n=>fmt(n,{weekday:'long',day:'numeric',month:'long'});
 const short=n=>fmt(n,{day:'numeric',month:'short',...(Math.abs(n-today())>300&&{year:'numeric'})});
 const mid=n=>fmt(n,{weekday:'short',day:'numeric',month:'long'});
@@ -31,7 +35,8 @@ function predict(list){
   const last=st[st.length-1],ahead=[];
   for(let k=1;k<=6;k++){
     const d=Math.round(last+k*avg),m=Math.max(1,Math.ceil(CFG.z*sd*Math.sqrt(k+k*k/Math.max(1,n))));
-    ahead.push({d,from:d-m,to:d+m});
+    const o=d-CFG.lut,v=Math.ceil(CFG.z*Math.sqrt(sd*sd*(k+k*k/Math.max(1,n))+CFG.lutSd**2)),start=k>1?ahead[k-2].d:last;
+    ahead.push({d,from:d-m,to:d+m,o,of:Math.max(start,o-v),ot:o+v,ff:Math.max(start,o-v-CFG.before)});
   }
   const pl=list.filter(x=>x.e).map(x=>num(x.e)-num(x.s)+1);
   return {n,avg,sd,last,ahead,len:pl.length?pl.reduce((a,b)=>a+b)/pl.length:null};
@@ -52,7 +57,7 @@ const el=(t,txt,c)=>{const x=document.createElement(t);if(txt!=null)x.textConten
 
 function render(){
   const T=today(),p=predict(list),has=!!p;
-  for(const id of['window','strip','stripkey','aheadBox','statsBox','histBox'])$(id).hidden=!has;
+  for(const id of['window','strip','stripkey','legend','fertBox','aheadBox','statsBox','histBox'])$(id).hidden=!has;
   $('save').disabled=$('wipe').disabled=!has;$('save').hidden=$('wipe').hidden=!has;
   const cur=list[list.length-1];
   if(!has){
@@ -72,13 +77,21 @@ function render(){
   // bande du cycle : règles, fenêtre probable, aujourd'hui
   const strip=$('strip');strip.replaceChildren();
   const end=Math.max(a.to,Math.min(T,p.last+59)),pe=cur.e?num(cur.e):Math.min(T,p.last+Math.max(1,Math.round(p.len||5))-1);
-  for(let d=p.last;d<=end;d++){const c=[];if(d<=pe)c.push('p');else if(d===a.d)c.push('x');else if(d>=a.from&&d<=a.to)c.push('w');if(d===T)c.push('t');strip.append(el('i',null,c.join(' ')))}
-  strip.setAttribute('aria-label',`Cycle commencé le ${long(p.last)}, aujourd'hui jour ${day}, prochaines règles estimées le ${long(a.d)}`);
+  for(let d=p.last;d<=end;d++){const c=[];if(d<=pe)c.push('p');else if(d===a.o)c.push('o');else if(d===a.d)c.push('x');else if(d>=a.from&&d<=a.to)c.push('w');else if(d>=a.ff&&d<=a.ot)c.push('f');if(d===T)c.push('t');strip.append(el('i',null,c.join(' ')))}
+  strip.setAttribute('aria-label',`Cycle commencé le ${long(p.last)}, aujourd'hui jour ${day}, période fertile probable du ${long(a.ff)} au ${long(a.ot)}, ovulation estimée vers le ${long(a.o)}, prochaines règles estimées le ${long(a.d)}`);
   $('keyL').textContent='Début : '+short(p.last);$('keyR').textContent='Prévu : '+short(a.d);
   const q=$('quick');q.hidden=false;
   if(!cur.e&&day<=10){q.textContent="Mes règles se terminent aujourd'hui";q.dataset.a='end'}
   else if(day<=10)q.hidden=true;
   else{q.textContent="Mes règles commencent aujourd'hui";q.dataset.a='start'}
+  // Règles en retard : l'ovulation suivante ne peut pas être estimée avant la nouvelle date
+  // Au-delà du premier cycle, on n'affiche pas les plages de plus de 3 semaines : trop larges pour être utiles
+  const late=T>a.to,fs=late?[]:p.ahead.filter(x=>x.ot>=T).slice(0,3).filter((x,i)=>!i||x.ot-x.ff<21);
+  $('fert').hidden=late;$('fertMsg').hidden=!late;$('fertMsg').textContent=late?'Notez le début des prochaines règles pour obtenir une nouvelle estimation.':'';
+  const line=(l,r,t)=>{const q=el('p');q.append(el(t,l),el(t,r));return q};
+  $('fert').replaceChildren(...fs.map(x=>{const li=el('li'),r=(a,b)=>`${short(a)} – ${short(b)}`;
+    if(T>=x.ff)li.append(el('em','En ce moment'));
+    li.append(line('Fertile',r(x.ff,x.ot),'b'),line('Ovulation',r(x.of,x.ot),'b'),line('Date la plus probable',short(x.o),'span'));return li}));
   $('ahead').replaceChildren(...p.ahead.map(x=>{const li=el('li'),d=el('div');d.append(el('b',mid(x.d)),el('span',`${short(x.from)} – ${short(x.to)}`));li.append(d);return li}));
   const f=v=>v.toLocaleString('fr-FR',{maximumFractionDigits:1});
   const rows=[['Cycle moyen',p.n?f(p.avg)+' jours':'pas encore connu'],['Variation habituelle',p.n>1?'± '+f(p.sd)+' jours':'pas encore connue'],['Durée des règles',p.len?f(p.len)+(p.len>=2?' jours':' jour'):'pas encore connue'],['Cycles pris en compte',p.n]];

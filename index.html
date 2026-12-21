@@ -21,12 +21,16 @@
     <p id="window"></p>
     <div id="strip" role="img"></div>
     <div id="stripkey"><span id="keyL"></span><span id="keyR"></span></div>
+    <ul id="legend"><li><i class="p"></i>Règles</li><li><i class="f"></i>Fertile</li><li><i class="o"></i>Ovulation</li></ul>
     <p id="status"></p>
   </section>
   <button id="quick" class="primary"></button>
   <button id="add" class="secondary">Ajouter une autre date</button>
 
-  <section id="aheadBox"><h2>À venir</h2><ul id="ahead" class="rows"></ul></section>
+  <section id="fertBox"><h2>Fertilité</h2><ul id="fert" class="rows"></ul>
+    <p id="fertMsg"></p>
+    <p class="note tight">Une grossesse est possible en dehors de ces dates. Sous contraception hormonale, ces estimations ne sont pas valables.</p></section>
+  <section id="aheadBox"><h2>Prochaines règles</h2><ul id="ahead" class="rows"></ul></section>
   <section id="statsBox"><h2>Mes moyennes</h2><dl id="stats"></dl></section>
   <section id="histBox"><h2>Historique</h2><ul id="hist" class="rows"></ul></section>
 
@@ -37,7 +41,7 @@
     <input id="file" type="file" accept=".json,application/json" hidden>
     <button id="wipe" class="plain danger">Tout effacer</button>
   </section>
-  <p class="note">Ces dates sont des estimations. Elles ne doivent pas servir de contraception, ni à prévoir une grossesse.</p>
+  <p class="note">Toutes ces dates sont des estimations. Ne les utilisez jamais comme moyen de contraception. Pour un projet de grossesse, un test d'ovulation est plus précis.</p>
 </main>
 
 <dialog id="dlg" aria-labelledby="dlgT">
