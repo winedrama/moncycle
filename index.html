@@ -21,15 +21,23 @@
     <p id="window"></p>
     <div id="strip" role="img"></div>
     <div id="stripkey"><span id="keyL"></span><span id="keyR"></span></div>
-    <ul id="legend"><li><i class="p"></i>Règles</li><li><i class="f"></i>Fertile</li><li><i class="o"></i>Ovulation</li></ul>
+    <ul id="legend"><li><i class="p"></i>Règles</li><li><i class="f"></i>Fertile</li><li><i class="o"></i>Ovulation</li><li><i class="r"></i>Rapport</li></ul>
     <p id="status"></p>
   </section>
   <button id="quick" class="primary"></button>
   <button id="add" class="secondary">Ajouter une autre date</button>
+  <button id="rapBtn" class="secondary">Noter un rapport</button>
+
+  <section id="pregBox"><h2>Règles en retard</h2>
+    <p id="pregLate"></p>
+    <ul id="preg" class="rows"></ul>
+    <p class="note tight">Seul un test de grossesse peut confirmer une grossesse. Il peut être fait dès maintenant&nbsp;; s'il est négatif et que les règles n'arrivent toujours pas, refaites-le quelques jours plus tard. En cas de grossesse, le médecin ou la sage-femme la datera précisément par échographie.</p></section>
 
   <section id="fertBox"><h2>Fertilité</h2><ul id="fert" class="rows"></ul>
     <p id="fertMsg"></p>
     <p class="note tight">Une grossesse est possible en dehors de ces dates. Sous contraception hormonale, ces estimations ne sont pas valables.</p></section>
+  <section id="rapBox"><h2>Rapports</h2><ul id="raps" class="rows"></ul>
+    <p class="note tight">Touchez un rapport pour le supprimer.</p></section>
   <section id="aheadBox"><h2>Prochaines règles</h2><ul id="ahead" class="rows"></ul></section>
   <section id="statsBox"><h2>Mes moyennes</h2><dl id="stats"></dl></section>
   <section id="histBox"><h2>Historique</h2><ul id="hist" class="rows"></ul></section>
@@ -53,9 +61,16 @@
   <button id="cancel" class="secondary">Annuler</button>
   <button id="del" class="plain danger">Supprimer ces règles</button>
 </dialog>
+<dialog id="rdlg" aria-labelledby="rdlgT">
+  <h2 id="rdlgT">Noter un rapport</h2>
+  <label for="rd">Date</label><input id="rd" type="date">
+  <p id="rerr" role="alert"></p>
+  <button id="rok" class="primary">Enregistrer</button>
+  <button id="rcancel" class="secondary">Annuler</button>
+</dialog>
 <dialog id="ask" aria-labelledby="askT">
   <h2 id="askT">Tout effacer&nbsp;?</h2>
-  <p>Toutes vos dates seront supprimées de ce téléphone. Sans sauvegarde, elles ne pourront pas être récupérées.</p>
+  <p>Toutes vos dates, rapports compris, seront supprimées de ce téléphone. Sans sauvegarde, elles ne pourront pas être récupérées.</p>
   <button id="askNo" class="primary">Garder mes dates</button>
   <button id="askYes" class="plain danger">Tout effacer</button>
 </dialog>
